@@ -1,0 +1,39 @@
+cd
+
+implementation missing
+
+clr, clear
+
+clears the screen. 
+example invocations -
+-> clr
+-> clear
+
+dir
+
+shows a directory, invoke with no args to check current directory
+example invocations - 
+-> dir
+-> dir ./tmp
+
+environ
+
+implementation missing
+
+echo
+
+implementation missing
+
+help
+
+implementation missing
+
+pause
+
+implementation missing
+
+quit
+
+exit the simpleshell program
+example invocation -
+-> quit
