@@ -1,42 +1,59 @@
-cd
+    cd
 
-implementation missing
+will move cwd to target
 
-clr, clear
+cd [target]
+
+example invocations -
+-> cd ..
+-> cd /tmp
+
+
+    clear
 
 clears the screen. 
+
 example invocations -
 -> clr
 -> clear
 
-dir
+
+    dir
 
 shows a directory, invoke with no args to check current directory
+
+dir [target]
+
 example invocations - 
 -> dir
 -> dir ./tmp
 
-environ
+
+    environ
 
 implementation missing
 
-echo
+
+    echo
 
 echoes any arguments as stdout inline
+
 example invocations -
 echo "string"
 echo full sentence
 echo this
 
-help
+
+    help
 
 implementation missing
 
-pause
+
+    pause
 
 implementation missing
 
-quit
+    quit
 
 exit the simpleshell program
 example invocation -
