@@ -64,7 +64,13 @@ example invocations -
 
     pause
 
-implementation missing
+pauses the program for n seconds
+
+pause [positive integer]
+
+example invocations -
+-> pause 5
+-> pause 23
 
     quit
 
