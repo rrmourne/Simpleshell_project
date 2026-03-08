@@ -66,7 +66,12 @@ environ(char ** args) {
         printf("Input error - expecting 1 argument, which is an enviromental variable (e.g. PATH)\n");
         return 0;
     }
-    printf("%s\n", getenv(argv[2]));
+    char *n = getenv(argv[2]);
+    if (n == NULL) {
+        printf("Failure to find variable, check spelling");
+        return 0;
+    }
+    printf("%s\n", n);
     return 0;
 }
 
