@@ -1,3 +1,5 @@
+Note - batch mode is missing implementation
+
     cd
 
 will move cwd to target
