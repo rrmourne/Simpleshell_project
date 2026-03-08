@@ -137,7 +137,7 @@ int main (int argc, char ** argv)
     while (!feof(stdin)) { 
         /* get command line from input */
         tmp = getcwd(tmp, 105);
-        strcat(tmp, prompt)
+        strcat(tmp, prompt);
         fputs (tmp, stdout); // write prompt
 
         if (fgets (buf, MAX_BUFFER, stdin )) { // read a line
