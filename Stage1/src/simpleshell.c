@@ -88,7 +88,7 @@ pause(char ** args) {
 help(char ** args) {
     int len =  sizeof(args) / sizeof(args[0]);
     if (len == 1) {
-        printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause\nquit\n");
+        printf("Welcome to simpleshell!\nBatch mode is currently missing implementation\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause\nquit\n");
         return 0;
     }
     if (args[1] == "cd") {
