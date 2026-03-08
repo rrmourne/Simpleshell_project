@@ -79,7 +79,7 @@ int tenviron(char ** args) {
         printf("Input error - expecting 1 argument, which is an enviromental variable (e.g. PATH)\n");
         return 0;
     }
-    char *n = getenv(args[2]);
+    char *n = getenv(args[1]);
     if (n == NULL) {
         printf("Failure to find variable, check spelling");
         return 0;
@@ -97,7 +97,7 @@ int spause(char ** args) {
         printf("Input error - expecting 1 argument, which is a positive integer\n");
         return 0;
     }
-    sleep(atoi(argv[1]));
+    sleep(atoi(args[1]));
     return 0;
 }
 
@@ -114,7 +114,7 @@ int help(char ** args) {
         printf("will move cwd to target\n\ncd [target]\n\nexample invocations -\n-> cd ..\n-> cd /tmp\n");
         return 0;
     }
-    if (!strcmp(args[1],"clr") || strcmp(args[1],"clear")) {
+    if (!strcmp(args[1],"clr") || !strcmp(args[1],"clear")) {
         printf("clears the screen\n\nexample invocations -\n-> clr\n-> clear\n");
         return 0;
     }
@@ -158,72 +158,73 @@ int main (int argc, char ** argv)
     char buf[MAX_BUFFER];                      // line buffer
     char * args[MAX_ARGS];                     // pointers to arg strings
     char ** arg;                               // working pointer thru args
-    const * char prompt = " ->";                     // shell prompt
+    const char * prompt = " -> ";                     // shell prompt
     char tmp[105];
     /* keep reading input until "quit" command or eof of redirected input */
 
-    while (!feof(input)) { 
+    while (1) { 
         /* get command line from input */
         if (input == stdin) {
-            getcwd(tmp, 105);
-            strcat(tmp, prompt);
-            fputs (tmp, stdout); // write prompt
+            getcwd(tmp, 150);
+            printf("%s%s", tmp, prompt); // write prompt
         }
-        if (fgets (buf, MAX_BUFFER, input )) { // read a line
+        if (!fgets (buf, MAX_BUFFER, input )) { // read a line
+            break;
+        }
             /* tokenize the input into args array */
-            arg = args;
-            *arg++ = strtok(buf,SEPARATORS);   // tokenise input
+        arg = args;
+        *arg++ = strtok(buf,SEPARATORS);   // tokenise input
 
-            while ((*arg++ = strtok(NULL,SEPARATORS)));
+        while ((*arg++ = strtok(NULL,SEPARATORS)));
 
             // last entry will be NULL 
 
-            if (args[0]) {                     // if there's anything there
+        if (args[0]) {                     // if there's anything there
                 /* check for internal/external command */
-                if (!strcmp(args[0],"clear") || !strcmp(args[0],"clr")) { // "clear" command
-                    system("clear");
-                    continue;
-                }
+            if (!strcmp(args[0],"clear") || !strcmp(args[0],"clr")) { // "clear" command
+                system("clear");
+                continue;
+            }
 
-                if (!strcmp(args[0],"quit") || !strcmp(args[0],"exit"))   // "quit" command
-                    printf("quitting...\n");
-                    break;
+            if (!strcmp(args[0],"quit") || !strcmp(args[0],"exit")) {  // "quit" command
+                printf("quitting...\n");
+                break;
+            }
             
-                if (!strcmp(args[0],"dir")) {
-                    dir(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"dir")) {
+                dir(args);
+                continue;
+            }
 
-                if (!strcmp(args[0],"echo")) {
-                    echoloop(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"echo")) {
+                echoloop(args);
+                continue;
+            }
 
-                if (!strcmp(args[0],"cd")) {
-                    tcd(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"cd")) {
+                tcd(args);
+                continue;
+            }
 
-                if (!strcmp(args[0],"environ")) {
-                    tenviron(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"environ")) {
+                tenviron(args);
+                continue;
+            }
 
-                if (!strcmp(args[0],"help") || !strcmp(args[0],"h")) {
-                    help(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"help") || !strcmp(args[0],"h")) {
+                help(args);
+                continue;
+            }
 
-                if (!strcmp(args[0],"pause")) {
-                    spause(args);
-                    continue;
-                }
+            if (!strcmp(args[0],"pause")) {
+                spause(args);
+                continue;
+            }
                 /* else pass command onto OS (or in this instance, print them out) */
-                arg = args;
-                while (*arg) {
-                    fprintf(stdout,"%s ",*arg++);
-                    fputs ("\n", stdout);
-                }
+            arg = args;
+            while (*arg) {
+                fprintf(stdout,"%s ",*arg++);
+                fputs ("\n", stdout);
             }
         }
     }
@@ -232,4 +233,3 @@ int main (int argc, char ** argv)
     }
     return 0; 
 }
-
