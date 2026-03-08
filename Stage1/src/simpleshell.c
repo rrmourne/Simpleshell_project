@@ -116,7 +116,7 @@ help(char ** args) {
         return 0;
     }
     if (args[1] == "pause") {
-        printf("no implementation\n");
+        printf("pauses the program for n seconds\n\npause [positive integer]\n\nexample invocations -\n-> pause 5\n-> pause 23\n");
         return 0;
     }
     if (args[1] == "exit" || args[1] == "quit") {
