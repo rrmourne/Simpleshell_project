@@ -11,7 +11,7 @@ example invocations -
 
     clear
 
-clears the screen. 
+clears the screen
 
 example invocations -
 -> clr
@@ -45,14 +45,21 @@ example invocations -
 echoes any arguments as stdout inline
 
 example invocations -
-echo "string"
-echo full sentence
-echo this
+-> echo "string"
+-> echo full sentence
+-> echo this
 
 
     help
 
-implementation missing
+shows the information in the manual
+
+help [command]
+
+example invocations -
+-> help
+-> h
+-> help cd
 
 
     pause
@@ -62,5 +69,6 @@ implementation missing
     quit
 
 exit the simpleshell program
+
 example invocation -
 -> quit
