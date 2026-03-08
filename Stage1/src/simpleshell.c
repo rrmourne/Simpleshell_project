@@ -8,12 +8,17 @@
 #define MAX_ARGS 64                            // max # args
 #define SEPARATORS " \t\n"                     // token separators
 
-int dir(char ** args){
-    struct dirent * de;
+int argloop(char ** args) {
     int len = 0;
     while (args[len] != NULL) {
         len++;
     }
+    return len;
+}
+
+int dir(char ** args){
+    int len = argloop(args);
+    struct dirent * de;
     if (len>2) {
         printf("Input error - enter no options for current, or enter desired path as one option\n");
         return 0;
@@ -37,10 +42,7 @@ int dir(char ** args){
 }
 
 int echoloop(char ** args) {
-    int len = 0;
-    while (args[len] != NULL) {
-        len++;
-    }
+    int len = argloop(args);
         if (len == 1) {
         printf("Input error - nothing to echo\n");
     }
@@ -54,11 +56,8 @@ int echoloop(char ** args) {
 }
 
 int tcd(char ** args) { // t means nothing, I hate function names under 3 characters
-    int len = 0;
-    while (args[len] != NULL) {
-        len++;
-    }
-        if (len != 2) {
+    int len = argloop(args);
+    if (len != 2) {
         printf("Input error - expecting 1 argument, which is a path\n");
         return 0;
     }
@@ -71,17 +70,14 @@ int tcd(char ** args) { // t means nothing, I hate function names under 3 charac
 }
 
 int tenviron(char ** args) {
-    int len = 0;
-    while (args[len] != NULL) {
-        len++;
-    }
+    int len = argloop(args);
     if (len != 2) {
         printf("Input error - expecting 1 argument, which is an enviromental variable (e.g. PATH)\n");
         return 0;
     }
     char *n = getenv(args[1]);
     if (n == NULL) {
-        printf("Failure to find variable, check spelling");
+        printf("Failure to find variable, check spelling\n");
         return 0;
     }
     printf("%s\n", n);
@@ -89,10 +85,7 @@ int tenviron(char ** args) {
 }
 
 int spause(char ** args) {
-    int len = 0;
-    while (args[len] != NULL) {
-        len++;
-    }
+    int len = argloop(args);
     if (len != 2) {
         printf("Input error - expecting 1 argument, which is a positive integer\n");
         return 0;
@@ -102,10 +95,7 @@ int spause(char ** args) {
 }
 
 int help(char ** args) {
-    int len = 0;
-    while (args[len] != NULL) {
-        len++;
-    }
+    int len = argloop(args);
     if (len == 1) {
         printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause\nquit\n");
         return 0;
