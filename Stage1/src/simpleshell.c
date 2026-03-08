@@ -149,7 +149,7 @@ int main (int argc, char ** argv)
     char * args[MAX_ARGS];                     // pointers to arg strings
     char ** arg;                               // working pointer thru args
     const char * prompt = " -> ";                     // shell prompt
-    char tmp[105];
+    char tmp[150];
     /* keep reading input until "quit" command or eof of redirected input */
 
     while (1) { 
