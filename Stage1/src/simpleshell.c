@@ -60,6 +60,16 @@ int tcd(char ** args) { // t means nothing, I hate function names under 3 charac
     return 0;
 }
 
+environ(char ** args) {
+    int len =  sizeof(args) / sizeof(args[0]);
+    if (len != 2) {
+        printf("Input error - expecting 1 argument, which is an enviromental variable (e.g. PATH)\n");
+        return 0;
+    }
+    printf("%s\n", getenv(argv[2]));
+    return 0;
+}
+
 int main (int argc, char ** argv)
 {
     char buf[MAX_BUFFER];                      // line buffer
@@ -109,9 +119,15 @@ int main (int argc, char ** argv)
                     continue;
                 }
 
-                if (!strcmp(arge[0],"cd"))
-                    tcd();
+                if (!strcmp(args[0],"cd")) {
+                    tcd(args);
                     continue;
+                }
+
+                if (!strcmp(args[0],"environ")) {
+                    environ(args);
+                    continue;
+                }
                 /* else pass command onto OS (or in this instance, print them out) */
                 arg = args;
                 while (*arg) {
