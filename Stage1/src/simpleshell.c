@@ -8,11 +8,11 @@
 #define MAX_ARGS 64                            // max # args
 #define SEPARATORS " \t\n"                     // token separators
 
-int dir(char** args){
+int dir(char ** args){
     struct dirent * de;
-    int len =  sizeof(arr) / sizeof(arr[0]);
+    int len =  sizeof(args) / sizeof(args[0]);
     if (len>2) {
-        fputs("Input error - enter no options for current, or enter desired path as one option", stdout);
+        printf("Input error - enter no options for current, or enter desired path as one option/n");
         return 0;
     }
     if (len<2) {
@@ -22,13 +22,27 @@ int dir(char** args){
         DIR *dr = opendir(args[1]);
     }
     if (dr == NULL) {
-        fputs("Failure to open directory");
+        printf("Failure to find directory, check spelling/n");
         return 0;
     }
     while ((de = readdir(dr)) != NULL){
         printf("%s\n", de->d_name);
     }
     closedir(dr);
+    return 0;
+}
+
+int echoloop(char ** args) {
+    int len =  sizeof(args) / sizeof(args[0]);
+    if (len == 1) {
+        printf("Input error - nothing to echo/n");
+    }
+    int i = 1;
+    while (i<len) {
+        printf("%s ", args[i]);
+        i++;
+    }
+    printf("/n");
     return 0;
 }
 
@@ -71,10 +85,14 @@ int main (int argc, char ** argv)
                     break;                     // break out of 'while' loop
             
                 if (!strcmp(args[0],"dir")) {
-                    dir(args)
-                    continue
+                    dir(args);
+                    continue;
                 }
 
+                if (!strcmp(args[0],"echo")) {
+                    echoloop(args);
+                    continue;
+                }
                 /* else pass command onto OS (or in this instance, print them out) */
                 arg = args;
                 while (*arg) {
