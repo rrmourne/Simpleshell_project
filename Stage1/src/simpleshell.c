@@ -75,10 +75,20 @@ environ(char ** args) {
     return 0;
 }
 
+pause(char ** args) {
+    int len =  sizeof(args) / sizeof(args[0]);
+    if (len != 2) {
+        printf("Input error - expecting 1 argument, which is a positive integer\n");
+        return 0;
+    }
+    sleep(atoi(argv[1]))
+    return 0;
+}
+
 help(char ** args) {
     int len =  sizeof(args) / sizeof(args[0]);
     if (len == 1) {
-        printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause (implementation missing)\nquit\n");
+        printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause\nquit\n");
         return 0;
     }
     if (args[1] == "cd") {
@@ -151,7 +161,7 @@ int main (int argc, char ** argv)
                 }
 
                 if (!strcmp(args[0],"quit"))   // "quit" command
-                    printf("exiting...\n")
+                    printf("quitting...\n")
                     break;                     // break out of 'while' loop
                 if (!strcmp(args[0],"exit"))   // "quit" alias
                     printf("exiting...\n")
@@ -177,12 +187,17 @@ int main (int argc, char ** argv)
                     continue;
                 }
 
-                if (strcmp(args[0],"help")) {
+                if (!strcmp(args[0],"help")) {
                     help(args);
                     continue;
                 }
-                if (strcmp(args[0],"h")) {
+                if (!strcmp(args[0],"h")) { // alias
                     help(args);
+                    continue;
+                }
+
+                if (!strcmp(args[0],"pause")) {
+                    pause(args);
                     continue;
                 }
                 /* else pass command onto OS (or in this instance, print them out) */
