@@ -31,7 +31,13 @@ example invocations -
 
     environ
 
-implementation missing
+looks for an enviromental variable of the specified name.
+
+environ [target]
+
+example invocations - 
+-> environ HOME
+-> environ PATH
 
 
     echo
