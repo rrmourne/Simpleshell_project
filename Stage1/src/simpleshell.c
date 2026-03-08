@@ -62,6 +62,10 @@ int main (int argc, char ** argv)
                     system("clear");
                     continue;
                 }
+                if (!strcmp(args[0],"clr")) { // "clear" alias
+                    system("clr");
+                    continue;
+                }
 
                 if (!strcmp(args[0],"quit"))   // "quit" command
                     break;                     // break out of 'while' loop
