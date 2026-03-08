@@ -12,7 +12,7 @@ int dir(char ** args){
     struct dirent * de;
     int len =  sizeof(args) / sizeof(args[0]);
     if (len>2) {
-        printf("Input error - enter no options for current, or enter desired path as one option/n");
+        printf("Input error - enter no options for current, or enter desired path as one option\n");
         return 0;
     }
     if (len<2) {
@@ -22,7 +22,7 @@ int dir(char ** args){
         DIR *dr = opendir(args[1]);
     }
     if (dr == NULL) {
-        printf("Failure to find directory, check spelling/n");
+        printf("Failure to find directory, check spelling\n");
         return 0;
     }
     while ((de = readdir(dr)) != NULL){
@@ -35,14 +35,28 @@ int dir(char ** args){
 int echoloop(char ** args) {
     int len =  sizeof(args) / sizeof(args[0]);
     if (len == 1) {
-        printf("Input error - nothing to echo/n");
+        printf("Input error - nothing to echo\n");
     }
     int i = 1;
     while (i<len) {
         printf("%s ", args[i]);
         i++;
     }
-    printf("/n");
+    printf("\n");
+    return 0;
+}
+
+int tcd(char ** args) { // t means nothing, I hate function names under 3 characters
+    int len =  sizeof(args) / sizeof(args[0]);
+    if (len != 2) {
+        printf("Input error - expecting 1 argument, which is a path\n");
+        return 0;
+    }
+    int n = chdir(args[1]);
+    if (n != 0) {
+        printf("Failure to find directory, check spelling\n");
+        return 0;
+    }
     return 0;
 }
 
@@ -51,13 +65,13 @@ int main (int argc, char ** argv)
     char buf[MAX_BUFFER];                      // line buffer
     char * args[MAX_ARGS];                     // pointers to arg strings
     char ** arg;                               // working pointer thru args
-    char * prompt = " ->";                     // shell prompt
-    char * tmp;
+    const char prompt = " ->";                     // shell prompt
+    char tmp[105];
     /* keep reading input until "quit" command or eof of redirected input */
 
     while (!feof(stdin)) { 
         /* get command line from input */
-        tmp = getcwd();
+        tmp = getcwd(tmp, 105);
         strcat(tmp, prompt)
         fputs (tmp, stdout); // write prompt
 
@@ -77,11 +91,12 @@ int main (int argc, char ** argv)
                     continue;
                 }
                 if (!strcmp(args[0],"clr")) { // "clear" alias
-                    system("clr");
+                    system("clear");
                     continue;
                 }
 
                 if (!strcmp(args[0],"quit"))   // "quit" command
+                    printf("exiting...\n")
                     break;                     // break out of 'while' loop
             
                 if (!strcmp(args[0],"dir")) {
@@ -93,6 +108,10 @@ int main (int argc, char ** argv)
                     echoloop(args);
                     continue;
                 }
+
+                if (!strcmp(arge[0],"cd"))
+                    tcd();
+                    continue;
                 /* else pass command onto OS (or in this instance, print them out) */
                 arg = args;
                 while (*arg) {
