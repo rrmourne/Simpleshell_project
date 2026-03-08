@@ -75,6 +75,46 @@ environ(char ** args) {
     return 0;
 }
 
+help(char ** args) {
+    int len =  sizeof(args) / sizeof(args[0]);
+    if (len == 1) {
+        printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause (implementation missing)\nquit\n");
+        return 0;
+    }
+    if (args[1] == "cd") {
+        printf("will move cwd to target\n\ncd [target]\n\nexample invocations -\n-> cd ..\n-> cd /tmp\n");
+        return 0;
+    }
+    if (args[1] == "clr" || args[1] == "clear") {
+        printf("clears the screen\n\nexample invocations -\n-> clr\n-> clear\n");
+        return 0;
+    }
+    if (args[1] == "dir") {
+        printf("shows a directory, invoke with no args to check current directory\n\ndir [target]\n\nexample invocations - \n-> dir\n->dir ./tmp\n");
+        return 0;
+    }
+    if (args[1] == "environ") {
+        printf("looks for an enviromental variable of the specified name.\n\nenviron [target]\n\nexample invocations -\n-> environ HOME\n-> environ PATH\n");
+        return 0;
+    }
+    if (args[1] == "echo") {
+        printf("echoes any arguments as stdout inline\n\nexample invocations -\n-> echo full sentence\n-> echo this\n");
+        return 0;
+    }
+    if (args[1] == "help") {
+        printf("shows the information in the manual\n\nhelp [command]\n\nexample invocations -\n-> help\n-> h\n-> help cd\n");
+        return 0;
+    }
+    if (args[1] == "pause") {
+        printf("no implementation\n");
+        return 0;
+    }
+    if (args[1] == "exit" || args[1] == "quit") {
+        printf("exit the simpleshell program\n\nexample invocation -\n-> quit\n");
+        return 0;
+    }
+}
+
 int main (int argc, char ** argv)
 {
     char buf[MAX_BUFFER];                      // line buffer
@@ -113,6 +153,9 @@ int main (int argc, char ** argv)
                 if (!strcmp(args[0],"quit"))   // "quit" command
                     printf("exiting...\n")
                     break;                     // break out of 'while' loop
+                if (!strcmp(args[0],"exit"))   // "quit" alias
+                    printf("exiting...\n")
+                    break;
             
                 if (!strcmp(args[0],"dir")) {
                     dir(args);
@@ -131,6 +174,15 @@ int main (int argc, char ** argv)
 
                 if (!strcmp(args[0],"environ")) {
                     environ(args);
+                    continue;
+                }
+
+                if (strcmp(args[0],"help")) {
+                    help(args);
+                    continue;
+                }
+                if (strcmp(args[0],"h")) {
+                    help(args);
                     continue;
                 }
                 /* else pass command onto OS (or in this instance, print them out) */
