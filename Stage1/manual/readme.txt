@@ -27,6 +27,8 @@ dir [target]
 example invocations - 
 -> dir
 -> dir ./tmp
+-> ls
+-> ls ..
 
 
     environ
@@ -64,13 +66,14 @@ example invocations -
 
     pause
 
-pauses the program for n seconds
+pauses the program for n seconds, or until input if no args
 
 pause [positive integer]
 
 example invocations -
 -> pause 5
 -> pause 23
+-> pause
 
     quit
 
