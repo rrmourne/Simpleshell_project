@@ -86,11 +86,15 @@ int tenviron(char ** args) {
 
 int spause(char ** args) {
     int len = argloop(args);
-    if (len != 2) {
-        printf("Input error - expecting 1 argument, which is a positive integer\n");
+    if (len < 2) {
+        printf("Input error - expecting either 1 positive integer as an argument, or no argument\n");
         return 0;
     }
-    sleep(atoi(args[1]));
+    if (len == 2) {
+        sleep(atoi(args[1]));
+        return 0;
+    }
+    getchar();
     return 0;
 }
 
@@ -109,7 +113,7 @@ int help(char ** args) { // most is copy pasted from the manual
         return 0;
     }
     if (!strcmp(args[1],"dir")) {
-        printf("shows a directory, invoke with no args to check current directory\n\ndir [target]\n\nexample invocations - \n-> dir\n->dir ./tmp\n");
+        printf("shows a directory, invoke with no args to check current directory\n\ndir [target]\n\nexample invocations - \n-> dir\n->dir ./tmp\n-> ls\n-> ls ..\n");
         return 0;
     }
     if (!strcmp(args[1],"environ")) {
@@ -125,7 +129,7 @@ int help(char ** args) { // most is copy pasted from the manual
         return 0;
     }
     if (!strcmp(args[1],"pause")) {
-        printf("pauses the program for n seconds\n\npause [positive integer]\n\nexample invocations -\n-> pause 5\n-> pause 23\n");
+        printf("pauses the program for n seconds, or until input if no args\n\npause [positive integer]\n\nexample invocations -\n-> pause 5\n-> pause 23\n-> pause\n");
         return 0;
     }
     if (!strcmp(args[1],"exit") || !strcmp(args[1],"quit")) {
@@ -181,7 +185,7 @@ int main (int argc, char ** argv)
                 break;
             }
             
-            if (!strcmp(args[0],"dir")) {
+            if (!strcmp(args[0],"dir") || !strcmp(args[0], "ls")) {
                 dir(args);
                 continue;
             }
