@@ -8,7 +8,7 @@
 #define MAX_ARGS 64                            // max # args
 #define SEPARATORS " \t\n"                     // token separators
 
-int argloop(char ** args) {
+int argloop(char ** args) { // This pattern was used way too many times, so I modulized
     int len = 0;
     while (args[len] != NULL) {
         len++;
@@ -19,13 +19,13 @@ int argloop(char ** args) {
 int dir(char ** args){
     int len = argloop(args);
     struct dirent * de;
-    if (len>2) {
+    if (len>2) { // I would modulize these, but I want different messages for different commands.
         printf("Input error - enter no options for current, or enter desired path as one option\n");
         return 0;
-    }
-    DIR * dr;
+    } // note that if you can somehow pass dir with 0 or negative args it will pass as ls
+    DIR * dr; // I couldn't manage this ^^^
     if (len<2) {
-        dr = opendir(".");
+        dr = opendir("."); // This works as ls if no args are given
     }
     else {
         dr = opendir(args[1]);
@@ -37,7 +37,7 @@ int dir(char ** args){
     while ((de = readdir(dr)) != NULL){
         printf("%s\n", de->d_name);
     }
-    closedir(dr);
+    closedir(dr); // always remember to close
     return 0;
 }
 
@@ -47,7 +47,7 @@ int echoloop(char ** args) {
         printf("Input error - nothing to echo\n");
     }
     int i = 1;
-    while (i<len) {
+    while (i<len) { // This is probably the only real use of len.
         printf("%s ", args[i]);
         i++;
     }
@@ -61,9 +61,9 @@ int tcd(char ** args) { // t means nothing, I hate function names under 3 charac
         printf("Input error - expecting 1 argument, which is a path\n");
         return 0;
     }
-    int n = chdir(args[1]);
+    int n = chdir(args[1]); // I haven't scried chdir's operation too extentsively, this seems to work
     if (n != 0) {
-        printf("Failure to find directory, check spelling\n");
+        printf("Failure to find directory, check spelling\n"); // I bloody well hope its the spelling
         return 0;
     }
     return 0;
@@ -94,7 +94,7 @@ int spause(char ** args) {
     return 0;
 }
 
-int help(char ** args) {
+int help(char ** args) { // most is copy pasted from the manual
     int len = argloop(args);
     if (len == 1) {
         printf("Welcome to simpleshell!\nCommand list -\ncd\nclr\ndir\nenviron\necho\nhelp\npause\nquit\n");
@@ -132,16 +132,16 @@ int help(char ** args) {
         printf("exit the simpleshell program\n\nexample invocation -\n-> quit\n");
         return 0;
     }
-    return 0;
+    return 0; // almost forgot this, python dev at heart. Why return anything if you won't use it?
 }
 
 int main (int argc, char ** argv)
 {
-    FILE *input = stdin;
+    FILE *tin = stdin;
     if (argc > 1) {
-        input = fopen(argv[1], "r");
-        if (!input) {
-            perror("Batch file open failed");
+        tin = fopen(argv[1], "r");
+        if (!tin) {
+            perror("Failure to find batchfile, check spelling");
             return 1;
         }
     }
@@ -152,13 +152,13 @@ int main (int argc, char ** argv)
     char tmp[150];
     /* keep reading input until "quit" command or eof of redirected input */
 
-    while (1) { 
+    while (1) { // had to screw with this for batchfiles. I think thats why it broke anyway.
         /* get command line from input */
-        if (input == stdin) {
+        if (tin == stdin) {
             getcwd(tmp, 150);
             printf("%s%s", tmp, prompt); // write prompt
         }
-        if (!fgets (buf, MAX_BUFFER, input )) { // read a line
+        if (!fgets (buf, MAX_BUFFER, tin )) { // read a line
             break;
         }
             /* tokenize the input into args array */
@@ -174,10 +174,10 @@ int main (int argc, char ** argv)
             if (!strcmp(args[0],"clear") || !strcmp(args[0],"clr")) { // "clear" command
                 system("clear");
                 continue;
-            }
+            } // clear and quit both don't have input control. Its probably fine, but have fun with this info.
 
             if (!strcmp(args[0],"quit") || !strcmp(args[0],"exit")) {  // "quit" command
-                printf("quitting...\n");
+                printf("exitting...\n");
                 break;
             }
             
@@ -218,8 +218,8 @@ int main (int argc, char ** argv)
             }
         }
     }
-    if (input != stdin) {
-        fclose(input);
+    if (tin != stdin) {
+        fclose(tin);
     }
     return 0; 
 }
