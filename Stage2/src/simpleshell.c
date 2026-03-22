@@ -18,8 +18,7 @@ int argloop(char ** args) { // This pattern was used way too many times, so I mo
     return len;
 }
 
-int * ioscan(char ** args) { // how this is done means that it will always prefer a later redirect
-        int len[3] = {0};
+int ioscan(char ** args, int len[3]) { // how this is done means that it will always prefer a later redirect
     while (args[len[0]] != NULL) {
         if (!strcmp(args[len[0]], "<")) {
             len[2] = len[0];
@@ -29,7 +28,57 @@ int * ioscan(char ** args) { // how this is done means that it will always prefe
         }
         len[0]++;
     }
-    return len;
+    return 0;
+}
+
+int tpass(char ** args) {
+    int n[3] = {0};
+    ioscan(args, n);
+    int bkg = 1; // when bkg is 1, background is off.
+    if (!strcmp(args[n[0]-1], "&")) {
+        bkg = 0;
+        args[n[0]-1] = NULL;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        if (n[2]) {
+            int fs = open(args[n[2] + 1], O_RDONLY);
+            if (fs < 0) {
+                perror("input file error");
+            }
+            dup2(fs, STDIN_FILENO);
+            close(fs);
+            args[n[2]] = NULL;
+            args[n[2] + 1] = NULL;
+        }
+        if (n[1]) {
+            if (!strcmp(args[n[1]], ">")) {
+                int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644 );
+            }
+            else {
+                int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_APPEND, 0644 );
+            }
+        if (fs < 0) {
+            perror("output file error");
+        }
+        dup2(fs, STDOUT_FILENO);
+        close(fs);
+        args[n[1]] = NULL;
+        args[n[1] + 1] = NULL;
+    }
+    execvp(args[0], args);
+    perror("exec failure");
+    exit(1);
+    }
+    else if (pid > 0) {
+        if (bkg) {
+            waitpid(pid, NULL, 0);
+        }
+    }
+    else {
+        perror("fork failure");
+    }
+    return 0;
 }
 
 int dir(char ** args){
@@ -231,52 +280,9 @@ int main (int argc, char ** argv)
                 spause(args);
                 continue;
             }
-            int * n = ioscan(args);
-            if (n[0] > 0) {
-                int bkg = 1; // when bkg is 1, background is off.
-                if (!strcmp(args[n[0]-1], "&")) {
-                    bkg = 0;
-                    args[n[0]-1] = NULL;
-                }
-                pid_t pid = fork();
-                if (pid == 0) {
-                    if (n[2]) {
-                        int fs = open(args[n[2] + 1], O_RDONLY);
-                        if (fs < 0) {
-                            perror("input file error");
-                        }
-                        dup2(fs, STDIN_FILENO);
-                        close(fs);
-                    }
-                    if (n[1]) {
-                        if (!strcmp(args[n[1]], ">")) {
-                            int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644 );
-                        }
-                        else {
-                            int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_APPEND, 0644 );
-                        }
-                        if (fs < 0) {
-                            perror("output file error");
-                        }
-                        dup2(fs, STDOUT_FILENO);
-                        close(fs);
-                    }
-                    execvp(args[0], args);
-                    perror("exec failure");
-                    exit(1);
-                }
-                else if (pid > 0) {
-                    if (bkg) {
-                        waitpid(pid, NULL, 0);
-                    }
-                }
-                else {
-                    perror("fork failure");
-                }
+            tpass(args);
             }
             }
-        }
-    }
     if (tin != stdin) {
         fclose(tin);
     }
