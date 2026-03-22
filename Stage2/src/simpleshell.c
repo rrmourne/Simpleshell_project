@@ -214,14 +214,19 @@ int main (int argc, char ** argv)
                 spause(args);
                 continue;
             }
+            int bkg = 1;
             int n = argloop(args);
+            if (!strcmp(args[n-1], "&")) {
+                bkg = 0;
+                args[n-1] = NULL;
+            }
             pid_t pid = fork();
             if (pid == 0) {
-                args[i] = NULL;
                 execvp(args[0], args);
+                exit(1);
             }
             else if (pid > 0) {
-                if (args[n - 1] != "&") {
+                if (bkg) {
                     wait();
                 }
             }
