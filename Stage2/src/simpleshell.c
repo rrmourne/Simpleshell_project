@@ -178,7 +178,7 @@ int main (int argc, char ** argv)
             if (!strcmp(args[0],"clear") || !strcmp(args[0],"clr")) { // "clear" command
                 system("clear");
                 continue;
-            } // clear and quit both don't have input control. Its probably fine, but have fun with this info.
+            }
 
             if (!strcmp(args[0],"quit") || !strcmp(args[0],"exit")) {  // "quit" command
                 printf("exitting...\n");
@@ -214,11 +214,17 @@ int main (int argc, char ** argv)
                 spause(args);
                 continue;
             }
-                /* else pass command onto OS (or in this instance, print them out) */
-            arg = args;
-            while (*arg) {
-                fprintf(stdout,"%s ",*arg++);
-                fputs ("\n", stdout);
+            int n = argloop(args);
+            pid_t pid = fork();
+            if (pid == 0) {
+                args[i] = NULL;
+                execvp(args[0], args);
+            }
+            else if (pid > 0) {
+                if (args[n - 1] != "&") {
+                    wait();
+                }
+            }
             }
         }
     }
