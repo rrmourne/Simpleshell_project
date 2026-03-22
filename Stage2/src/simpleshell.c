@@ -41,34 +41,45 @@ int tpass(char ** args) {
     }
     pid_t pid = fork();
     if (pid == 0) {
-        if (n[2]) {
+        while (n[2]) {
+            if (!(n[2] + 1)) {
+                break;
+            }
             int fs = open(args[n[2] + 1], O_RDONLY);
             if (fs < 0) {
                 perror("input file error");
+                exit(1);
             }
             dup2(fs, STDIN_FILENO);
             close(fs);
             args[n[2]] = NULL;
             args[n[2] + 1] = NULL;
+            break;
         }
-        if (n[1]) {
+        while (n[1]) {
+            if (!(n[1] + 1)) {
+                break;
+            }
+            int fs = -1;
             if (!strcmp(args[n[1]], ">")) {
-                int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644 );
+                fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644 );
             }
             else {
-                int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_APPEND, 0644 );
+                fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_APPEND, 0644 );
             }
-        if (fs < 0) {
-            perror("output file error");
+            if (fs < 0) {
+                perror("output file error");
+                exit(1);
+            }
+            dup2(fs, STDOUT_FILENO);
+            close(fs);
+            args[n[1]] = NULL;
+            args[n[1] + 1] = NULL;
+            break;
         }
-        dup2(fs, STDOUT_FILENO);
-        close(fs);
-        args[n[1]] = NULL;
-        args[n[1] + 1] = NULL;
-    }
-    execvp(args[0], args);
-    perror("exec failure");
-    exit(1);
+        execvp(args[0], args);
+        perror("exec failure");
+        exit(1);
     }
     else if (pid > 0) {
         if (bkg) {
@@ -77,6 +88,7 @@ int tpass(char ** args) {
     }
     else {
         perror("fork failure");
+        exit(1);
     }
     return 0;
 }
