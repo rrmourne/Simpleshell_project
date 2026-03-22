@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <dirent.h>
+#include <sys/wait.h>
 #define MAX_BUFFER 1024                        // max line buffer
 #define MAX_ARGS 64                            // max # args
 #define SEPARATORS " \t\n"                     // token separators
@@ -86,7 +87,7 @@ int tenviron(char ** args) {
 
 int spause(char ** args) {
     int len = argloop(args);
-    if (len < 2) {
+    if (len > 2) {
         printf("Input error - expecting either 1 positive integer as an argument, or no argument\n");
         return 0;
     }
@@ -153,13 +154,14 @@ int main (int argc, char ** argv)
     char * args[MAX_ARGS];                     // pointers to arg strings
     char ** arg;                               // working pointer thru args
     const char * prompt = " -> ";                     // shell prompt
-    char tmp[150];
+    char tmp[1024];
     /* keep reading input until "quit" command or eof of redirected input */
 
     while (1) { // had to screw with this for batchfiles. I think thats why it broke anyway.
         /* get command line from input */
+        while (waitpid(-1, NULL, WNOHANG) > 0);
         if (tin == stdin) {
-            getcwd(tmp, 150);
+            getcwd(tmp, 1024);
             printf("%s%s", tmp, prompt); // write prompt
         }
         if (!fgets (buf, MAX_BUFFER, tin )) { // read a line
@@ -214,20 +216,26 @@ int main (int argc, char ** argv)
                 spause(args);
                 continue;
             }
-            int bkg = 1;
             int n = argloop(args);
-            if (!strcmp(args[n-1], "&")) {
-                bkg = 0;
-                args[n-1] = NULL;
-            }
-            pid_t pid = fork();
-            if (pid == 0) {
-                execvp(args[0], args);
-                exit(1);
-            }
-            else if (pid > 0) {
-                if (bkg) {
-                    wait();
+            if (n > 0) {
+                int bkg = 1; // when bkg is 1, background is off.
+                if (!strcmp(args[n-1], "&")) {
+                    bkg = 0;
+                    args[n-1] = NULL;
+                }
+                pid_t pid = fork();
+                if (pid == 0) {
+                    execvp(args[0], args);
+                    perror("exec failure");
+                    exit(1);
+                }
+                else if (pid > 0) {
+                    if (bkg) {
+                        waitpid(pid, NULL, 0);
+                    }
+                }
+                else {
+                    perror("fork failure");
                 }
             }
             }
