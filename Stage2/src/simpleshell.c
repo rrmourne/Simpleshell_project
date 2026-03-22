@@ -87,7 +87,7 @@ int tenviron(char ** args) {
 
 int spause(char ** args) {
     int len = argloop(args);
-    if (len > 2) {
+    if (len > 2) { // REALLY should have caught that error, I threw in the functionality needing this as an afterthought and didn't test it
         printf("Input error - expecting either 1 positive integer as an argument, or no argument\n");
         return 0;
     }
