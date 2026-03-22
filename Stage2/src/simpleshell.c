@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <dirent.h>
 #include <sys/wait.h>
+#include <fcnt1.h>
 #define MAX_BUFFER 1024                        // max line buffer
 #define MAX_ARGS 64                            // max # args
 #define SEPARATORS " \t\n"                     // token separators
@@ -12,6 +13,23 @@
 int argloop(char ** args) { // This pattern was used way too many times, so I modulized
     int len = 0;
     while (args[len] != NULL) {
+        len++;
+    }
+    return len;
+}
+
+int * ioscan(char ** args) { // how this is done means that it will always prefer a later redirect
+        int * len;
+        len[0] = 0;
+        len[1] = 0;
+        len[2] = 0;
+    while (args[len[0]] != NULL) {
+        if (!strcmp(args[len[0]], "<")) {
+            len[2] = len[0];
+        }
+        if (!strcmp(args[len[0]], ">")||!strcmp(args[len[0]], ">>")) {
+            len[1] = len[0];
+        }
         len++;
     }
     return len;
@@ -216,15 +234,36 @@ int main (int argc, char ** argv)
                 spause(args);
                 continue;
             }
-            int n = argloop(args);
+            int * n = ioscan(args);
             if (n > 0) {
                 int bkg = 1; // when bkg is 1, background is off.
-                if (!strcmp(args[n-1], "&")) {
+                if (!strcmp(args[n[0]-1], "&")) {
                     bkg = 0;
                     args[n-1] = NULL;
                 }
                 pid_t pid = fork();
                 if (pid == 0) {
+                    if (n[2]) {
+                        int fs = open(args[n[2] + 1], O_RDONLY);
+                        if (fs < 0) {
+                            perror("input file error")
+                        }
+                        dup2(fs, STDIN_FILENO);
+                        close(fs);
+                    }
+                    if (n[1]) {
+                        if (!strcmp(args[n[1]], ">")) {
+                            int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644 )
+                        }
+                        else {
+                            int fs = open(args[n[1] + 1], O_WRONLY | O_CREAT | O_APPEND, 0644 )
+                        }
+                        if (fs < 0) {
+                            perror("output file error")
+                        }
+                        dup2(fs, STDOUT_FILENO);
+                        close(fs);
+                    }
                     execvp(args[0], args);
                     perror("exec failure");
                     exit(1);
